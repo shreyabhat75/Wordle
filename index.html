@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wordle</title>
+    <style>
+        body{
+            display:flex;
+            justify-content: center;
+            align-items:center;
+            flex-direction:column;
+            background:#111;
+            min-height:100vh;
+            margin:0;
+        }
+        .box {
+            aspect-ratio: 1 / 1;     /* keeps square */
+            width: 100%;
+            display: flex;
+            background-color: rgb(32, 32, 32);
+            font-size: clamp(18px, 5vw, 30px);
+            color: white;
+            justify-content: center;
+            align-items: center;
+            border-radius: 6px;
+            border: 1px solid rgb(189, 183, 183);
+            box-sizing: border-box;
+}
+
+        .grid{
+            margin-top:10px;
+            display: grid;
+            grid-template-columns: repeat(5,1fr);
+            gap: 8px;
+            width:90vw;
+            max-width:380px;
+        }
+        .grid1{
+            margin-top:40px;
+            display:flex;
+            flex-direction:column;
+            gap:15px;
+        }
+        .row{
+            display:flex;
+            justify-content: center;
+            gap:6px;
+            width:100%;
+            max-width :382px;
+        }
+        .keyboard {
+            min-width: 32px;
+            height: 50px;
+            padding: 0 6px;
+            background-color: rgb(112, 106, 106);
+            font-size: clamp(14px, 4vw, 18px);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            border: 1px solid #555;
+            user-select: none;
+            border-radius: 4px;
+            }
+
+        .keyboard:hover{
+            background-color: #444;
+        }
+    </style>
+</head>
+<body>
+
+<!-- GRID -->
+<div class="grid">
+  <!-- 30 boxes -->
+  <div class="box"></div><div class="box"></div><div class="box"></div><div class="box"></div><div class="box"></div>
+  <div class="box"></div><div class="box"></div><div class="box"></div><div class="box"></div><div class="box"></div>
+  <div class="box"></div><div class="box"></div><div class="box"></div><div class="box"></div><div class="box"></div>
+  <div class="box"></div><div class="box"></div><div class="box"></div><div class="box"></div><div class="box"></div>
+  <div class="box"></div><div class="box"></div><div class="box"></div><div class="box"></div><div class="box"></div>
+  <div class="box"></div><div class="box"></div><div class="box"></div><div class="box"></div><div class="box"></div>
+</div>
+
+<!-- KEYBOARD -->
+<div class="grid1">
+  <div class="row">
+    <div class="keyboard" data-key="Q">Q</div>
+    <div class="keyboard" data-key="W">W</div>
+    <div class="keyboard" data-key="E">E</div>
+    <div class="keyboard" data-key="R">R</div>
+    <div class="keyboard" data-key="T">T</div>
+    <div class="keyboard" data-key="Y">Y</div>
+    <div class="keyboard" data-key="U">U</div>
+    <div class="keyboard" data-key="I">I</div>
+    <div class="keyboard" data-key="O">O</div>
+    <div class="keyboard" data-key="P">P</div>
+  </div>
+
+  <div class="row">
+    <div class="keyboard" data-key="A">A</div>
+    <div class="keyboard" data-key="S">S</div>
+    <div class="keyboard" data-key="D">D</div>
+    <div class="keyboard" data-key="F">F</div>
+    <div class="keyboard" data-key="G">G</div>
+    <div class="keyboard" data-key="H">H</div>
+    <div class="keyboard" data-key="J">J</div>
+    <div class="keyboard" data-key="K">K</div>
+    <div class="keyboard" data-key="L">L</div>
+  </div>
+
+  <div class="row">
+    <div class="keyboard" data-key="Enter">Enter</div>
+    <div class="keyboard" data-key="Z">Z</div>
+    <div class="keyboard" data-key="X">X</div>
+    <div class="keyboard" data-key="C">C</div>
+    <div class="keyboard" data-key="V">V</div>
+    <div class="keyboard" data-key="B">B</div>
+    <div class="keyboard" data-key="N">N</div>
+    <div class="keyboard" data-key="M">M</div>
+    <div class="keyboard" data-key="Backspace">⌫</div>
+  </div>
+</div>
+<button id="restartBtn" style="
+  margin: 20px auto;
+  padding: 10px 20px;
+  font-size: 16px;
+  display: none;
+  cursor: pointer;
+">
+  Restart Game
+</button>
+
+
+<script>
+let currentIndex = 0;
+let currentRow=0;
+const MAX_ROWS=6;
+const WORD_LENGTH=5;
+let TARGET_WORD = "";
+let gameReady = false;   
+
+const boxes = document.querySelectorAll(".box");
+const keys = document.querySelectorAll(".keyboard");
+
+
+document.addEventListener("keydown", e => handleInput(e.key));
+
+keys.forEach(k=>{
+  k.addEventListener("click",()=>{
+    handleInput(k.dataset.key);
+  });
+});
+
+function handleInput(key){
+  if(!gameReady) return; // ✅ BLOCK UNTIL WORD LOADS
+
+  if(key.length===1 && key.match(/[a-z]/i)){
+    addLetter(key.toUpperCase());
+  }
+  else if(key==="Backspace"){
+    deleteLetter();
+  }
+  else if(key==="Enter"){
+    submitWord();
+  }
+}
+
+function addLetter(letter){
+  if(currentRow>=MAX_ROWS) return;
+  const rowStart=currentRow* WORD_LENGTH;
+  const rowEnd=rowStart+WORD_LENGTH;
+  if(currentIndex<rowEnd){
+      boxes[currentIndex].textContent = letter;
+  currentIndex++;
+  }
+ 
+}
+
+function deleteLetter(){
+    const rowStart=currentRow* WORD_LENGTH;
+    if(currentIndex===rowStart) return;
+  currentIndex--;
+  boxes[currentIndex].textContent="";
+}
+
+
+async function loadWords() {
+  try {
+    const response = await fetch("Wordle_words.csv");
+    const text = await response.text();
+
+    return text
+      .split("\n")                  // each row
+      .map(row => row.trim())
+      .filter(row => row.length > 0)
+      .map(row =>
+        row
+          .split(",")               // split letters
+          .join("")                 // join into word
+          .toUpperCase()
+      )
+      .filter(word => word.length === 5);
+
+  } catch (e) {
+    console.error("CSV LOAD ERROR:", e);
+    return ["LIGHT"]; // fallback
+  }
+}
+async function startGame(){
+  const WORD_LIST = await loadWords();
+  TARGET_WORD = WORD_LIST[Math.floor(Math.random() * WORD_LIST.length)];
+
+  gameReady = true;
+  console.log("TARGET WORD:", TARGET_WORD);
+}
+startGame();
+
+
+function submitWord(){
+  const rowStart = currentRow * WORD_LENGTH;
+  const rowEnd = rowStart + WORD_LENGTH;
+
+  if (currentIndex !== rowEnd) {
+    alert("Word must be 5 letters");
+    return;
+  }
+
+  const guess = getCurrentGuess();
+  const result = evaluateGuess(guess);
+  colorBoxes(result);
+  colorKeyboard(guess, result);
+
+  if (currentRow === MAX_ROWS) {
+  gameReady = false;
+
+  setTimeout(() => {
+    alert(`❌ Game Over!\nThe word was: ${TARGET_WORD}`);
+    restartBtn.style.display = "block";
+  }, 200);
+}
+
+
+  currentRow++;           // 🔒 LOCK ROW
+  currentIndex = rowEnd;  // Move cursor
+
+  if (currentRow === MAX_ROWS) {
+  gameReady = false;
+
+  setTimeout(() => {
+    alert(`❌ Game Over!\nThe word was: ${TARGET_WORD}`);
+    restartBtn.style.display = "block";
+  }, 200);
+}
+
+  
+}
+
+
+function getCurrentGuess(){
+  const start = currentRow * WORD_LENGTH;
+  let guess = "";
+
+  for (let i = start; i < start + WORD_LENGTH; i++) {
+    guess += boxes[i].textContent;
+  }
+  return guess;
+}
+
+
+function evaluateGuess(guess){
+  const result = Array(5).fill("gray");
+  const targetArr = TARGET_WORD.split("");
+  const guessArr = guess.split("");
+
+  for(let i=0;i<5;i++){
+    if(guessArr[i]===targetArr[i]){
+      result[i]="green";
+      targetArr[i]=null;
+      guessArr[i]=null;
+    }
+  }
+
+  for(let i=0;i<5;i++){
+    if(guessArr[i] && targetArr.includes(guessArr[i])){
+      result[i]="yellow";
+      targetArr[targetArr.indexOf(guessArr[i])] = null;
+    }
+  }
+  return result;
+}
+
+function colorBoxes(result){
+  for(let i=0;i<5;i++){
+    const boxIndex = currentIndex-5+i;
+    boxes[boxIndex].style.background =
+      result[i]==="green" ? "#538d4e" :
+      result[i]==="yellow" ? "#b59f3b" :
+      "#3a3a3c";
+  }
+}
+function colorKeyboard(guess,result){
+    for(let i=0;i<5;i++){
+        const letter=guess[i];
+        const key=document.querySelector(`.keyboard[data-key="${letter}"]`);
+
+        if(!key) continue;
+        if(result[i]==="green"){
+            key.style.backgroundColor="#538d4e";
+        }
+        else if(result[i]==="yellow"&& key.style.backgroundColor !=="rgb(83,141,78)"){
+            key.style.backgroundColor="#b59f3b";
+        }
+        else if(
+            result[i]==="gray"&&!key.style.backgroundColor
+        ){
+            key.style.backgroundColor="#3a3a3c";
+
+        }
+    }
+}
+const restartBtn = document.getElementById("restartBtn");
+
+restartBtn.addEventListener("click", restartGame);
+
+function restartGame() {
+ 
+    
+  currentIndex = 0;
+  currentRow = 0;
+  gameReady = true;
+
+  
+  boxes.forEach(box => {
+    box.textContent = "";
+    box.style.backgroundColor = "rgb(32, 32, 32)";
+  });
+
+ 
+  keys.forEach(key => {
+    key.style.backgroundColor = "rgb(112, 106, 106)";
+  });
+
+ 
+  startGame();
+
+  
+  restartBtn.style.display = "none";
+}
+
+</script>
+
+</body>
+</html>
